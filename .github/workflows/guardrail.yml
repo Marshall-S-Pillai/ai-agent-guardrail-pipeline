@@ -1,0 +1,51 @@
+name: AI Agent Guardrail
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  guardrail:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup basic tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq curl
+
+      - name: Run placeholder tests / lint
+        run: |
+          echo "Running tests and lint..."
+          # Replace with real commands, e.g.:
+          # npm test
+          # golangci-lint run
+          echo "Tests passed (placeholder)"
+
+      - name: Security scan (example with Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          exit-code: '1'
+          severity: 'CRITICAL,HIGH'
+        continue-on-error: true  # Adjust as needed
+
+      - name: Generate SBOM
+        run: |
+          # Example using syft (install if needed)
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          syft dir:. -o cyclonedx-json > sbom.json
+          echo "SBOM generated"
+
+      - name: Simple cost estimate
+        run: |
+          bash scripts/estimate-cost.sh || true
+
+      - name: Require human review comment
+        run: |
+          echo "All automated checks completed. Human review is required before merge."
+          # You can use the GitHub API here to post a comment
